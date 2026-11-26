@@ -159,7 +159,10 @@ class EcommerceSeeder extends Seeder
         ];
 
         foreach ($templates as $t) {
-            EmailTemplate::create([...$t, 'is_active' => true]);
+            EmailTemplate::updateOrCreate(
+                ['slug' => $t['slug']],
+                [...$t, 'is_active' => true]
+            );
         }
     }
 }

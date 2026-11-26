@@ -93,6 +93,14 @@ export default function ProductDetailPage() {
     }
   }, [isAuthenticated, product])
 
+  useEffect(() => {
+    if (!product) return
+    const stock = selectedVariation
+      ? (selectedVariation.stockQuantity ?? 0)
+      : (product.stockQuantity ?? 0)
+    if (stock > 0) setQty(q => Math.min(q, stock))
+  }, [product, selectedVariation])
+
   const toggleWishlist = async () => {
     if (!product || !isAuthenticated) return
     if (inWishlist) {
@@ -138,6 +146,13 @@ export default function ProductDetailPage() {
   const price = selectedVariation
     ? (selectedVariation.salePrice ?? selectedVariation.price)
     : (product.salePrice ?? product.price)
+
+  const availableQty = selectedVariation
+    ? (selectedVariation.stockQuantity ?? 0)
+    : (product.stockQuantity ?? 0)
+  const maxQty = product.inStock
+    ? (availableQty > 0 ? availableQty : undefined)
+    : 0
 
   const images = product.images?.length
     ? product.images
@@ -213,11 +228,15 @@ export default function ProductDetailPage() {
               </div>
             )}
 
-            <div className="flex items-center gap-4 mb-4">
+            <div className="flex items-center gap-4 mb-2">
               <div className="flex items-center border border-forest-200 rounded-xl">
                 <button type="button" onClick={() => setQty(q => Math.max(1, q - 1))} className="px-3 py-2 text-forest-700">−</button>
                 <span className="px-4 font-600">{qty}</span>
-                <button type="button" onClick={() => setQty(q => q + 1)} className="px-3 py-2 text-forest-700">+</button>
+                <button
+                  type="button"
+                  onClick={() => setQty(q => (maxQty != null ? Math.min(maxQty, q + 1) : q + 1))}
+                  className="px-3 py-2 text-forest-700"
+                >+</button>
               </div>
               {product.inStock ? (
                 <button
@@ -241,11 +260,14 @@ export default function ProductDetailPage() {
               )}
             </div>
 
-            {/* {product.sku && (
-              <p className="text-xs text-sage-500">SKU: {selectedVariation?.sku || product.sku}</p>
-            )} */}
+            {product.inStock && availableQty > 0 && (
+              <p className="text-sm text-sage-600 mt-4 mb-4">
+                {availableQty} available
+              </p>
+            )}
+
             {product.badge && (
-              <span className="inline-block mt-3 px-3 py-1 bg-forest-100 text-forest-700 rounded-full text-xs font-600">
+              <span className="inline-block mt-1 px-3 py-1 bg-forest-100 text-forest-700 rounded-full text-xs font-600">
                 {product.badge}
               </span>
             )}
