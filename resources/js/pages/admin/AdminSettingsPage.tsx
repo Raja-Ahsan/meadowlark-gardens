@@ -24,7 +24,16 @@ export default function AdminSettingsPage() {
   const [message, setMessage] = useState('')
 
   useEffect(() => {
-    api.getSettings().then(r => setSettings(r.settings)).catch(() => {})
+    api.getSettings().then(r => {
+      const incoming = r.settings || {}
+      setSettings({
+        ...incoming,
+        smtp: {
+          ...(incoming.smtp || {}),
+          admin_notification_email: incoming.smtp?.admin_notification_email || 'webengineer009@gmail.com',
+        },
+      })
+    }).catch(() => {})
   }, [])
 
   const get = (group: string, key: string) => settings[group]?.[key] || ''
@@ -373,10 +382,9 @@ export default function AdminSettingsPage() {
 
         {tab === 'smtp' && (
           <div className="space-y-4">
-            {/* <p className="text-sm text-sage-600">
-              Configure outbound email here (not in <code className="font-mono text-xs">.env</code>).
-              Order confirmations, account credentials, and delivery emails use these SMTP settings.
-            </p> */}
+            <p className="text-sm text-sage-600">
+              SMTP credentials and From Email are used only to send mail. Admin alerts (orders, wholesale applications, contact form, etc.) go to the Admin Notification Email below.
+            </p>
             {[
               ['smtp_host', 'SMTP Host'], ['smtp_port', 'Port'], ['smtp_username', 'Username'],
               ['smtp_password', 'Password'], ['smtp_encryption', 'Encryption'], ['smtp_from_name', 'From Name'], ['smtp_from_email', 'From Email'],
@@ -385,7 +393,27 @@ export default function AdminSettingsPage() {
                 <input type={key.includes('password') ? 'password' : 'text'} className={inputClass} value={get('smtp', key)} onChange={e => set('smtp', key, e.target.value)} />
               </div>
             ))}
-            <button onClick={() => save('smtp')} disabled={saving} className="px-6 py-2.5 bg-forest-700 text-white rounded-xl text-sm font-600">{saving ? 'Saving...' : 'Save SMTP Settings'}</button>
+            <div>
+              <label className={labelClass}>Admin Notification Email</label>
+              <input
+                type="email"
+                className={inputClass}
+                value={get('smtp', 'admin_notification_email')}
+                onChange={e => set('smtp', 'admin_notification_email', e.target.value)}
+                placeholder="webengineer009@gmail.com"
+              />
+              <p className="text-xs text-sage-500 mt-1">
+                All administrative notifications are sent to this address. Customer emails (order confirmations, password resets, etc.) still go to the customer.
+              </p>
+            </div>
+            <button
+              onClick={() => save('smtp', [
+                'smtp_host', 'smtp_port', 'smtp_username', 'smtp_password', 'smtp_encryption',
+                'smtp_from_name', 'smtp_from_email', 'admin_notification_email',
+              ] as const)}
+              disabled={saving}
+              className="px-6 py-2.5 bg-forest-700 text-white rounded-xl text-sm font-600"
+            >{saving ? 'Saving...' : 'Save SMTP Settings'}</button>
             <div className="pt-4 border-t border-forest-100">
               <label className={labelClass}>Test Email Address</label>
               <div className="flex gap-2">

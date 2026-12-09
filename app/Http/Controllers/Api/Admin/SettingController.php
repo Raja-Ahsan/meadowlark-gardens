@@ -28,9 +28,20 @@ class SettingController extends Controller
         $data = $request->validate([
             'settings' => ['required', 'array'],
             'group' => ['nullable', 'string'],
+            'settings.admin_notification_email' => ['nullable', 'email', 'max:255'],
         ]);
 
         $group = $data['group'] ?? 'general';
+
+        if ($group === 'smtp' && array_key_exists(EmailService::ADMIN_NOTIFICATION_SETTING_KEY, $data['settings'])) {
+            $adminEmail = trim((string) $data['settings'][EmailService::ADMIN_NOTIFICATION_SETTING_KEY]);
+            if ($adminEmail === '') {
+                return response()->json([
+                    'message' => 'Admin Notification Email is required and must be a valid email address.',
+                ], 422);
+            }
+            $data['settings'][EmailService::ADMIN_NOTIFICATION_SETTING_KEY] = $adminEmail;
+        }
 
         foreach ($data['settings'] as $key => $value) {
             Setting::set($key, is_array($value) ? json_encode($value) : (string) $value, $group);

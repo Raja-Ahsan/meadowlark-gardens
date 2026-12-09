@@ -135,6 +135,7 @@ class EcommerceSeeder extends Seeder
             'smtp_encryption' => 'tls',
             'smtp_from_name' => 'Meadowlark Gardens',
             'smtp_from_email' => 'noreply@meadowlarkgardens.com',
+            'admin_notification_email' => 'webengineer009@gmail.com',
         ];
 
         foreach ($smtp as $key => $value) {
@@ -156,6 +157,7 @@ class EcommerceSeeder extends Seeder
             ['slug' => 'new_order_admin', 'name' => 'New Order (Admin)', 'subject' => 'New order {{order_number}}', 'body' => ''],
             ['slug' => 'wholesale_approved', 'name' => 'Wholesale Approved', 'subject' => 'Your wholesale account is approved', 'body' => "Your wholesale application for {{business_name}} has been approved.\n\nYou can now sign in to the wholesale portal with:\nEmail: {{email}}\nPassword: the password you created on the application form.\n\nWelcome to Meadowlark Gardens!"],
             ['slug' => 'wholesale_application_admin', 'name' => 'New Wholesale Application (Admin)', 'subject' => 'New wholesale application received', 'body' => "A new wholesale application has been submitted.\n\nBusiness: {{business_name}}\nContact: {{contact_name}}\nEmail: {{email}}\nPhone: {{phone}}\nAddress:\n{{address}}\nType: {{business_type}}\n\nPlease review it in the admin panel."],
+            ['slug' => 'contact_form_admin', 'name' => 'Contact Form (Admin)', 'subject' => 'New contact message: {{subject}}', 'body' => "A new contact form message has been submitted.\n\nName: {{contact_name}}\nEmail: {{email}}\nSubject: {{subject}}\n\nMessage:\n{{message}}\n\nPlease review it in the admin panel."],
         ];
 
         foreach ($templates as $t) {

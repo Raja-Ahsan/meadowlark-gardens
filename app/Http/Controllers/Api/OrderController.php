@@ -488,10 +488,7 @@ class OrderController extends Controller
             }
 
             try {
-                $adminEmail = \App\Models\Setting::get('site_email', 'admin@meadowlarkgardens.com');
-                EmailService::sendOrder('new_order_admin', $adminEmail, $order, [
-                    'name' => 'Admin',
-                ]);
+                EmailService::sendOrderToAdmin($order);
             } catch (\Throwable $e) {
                 Log::error('Checkout admin email failed', [
                     'order_number' => $order->order_number,

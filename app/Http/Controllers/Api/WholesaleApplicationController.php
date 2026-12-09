@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Setting;
 use App\Models\WholesaleApplication;
 use App\Services\EmailService;
 use App\Services\NotificationService;
@@ -82,23 +81,19 @@ class WholesaleApplicationController extends Controller
             'submitted_at' => now(),
         ]);
 
-        $adminEmail = Setting::get('site_email');
-        if ($adminEmail) {
-            EmailService::send('wholesale_application_admin', $adminEmail, [
-                'name' => 'Admin',
-                'business_name' => $application->business_name,
-                'contact_name' => $application->contact_name,
-                'email' => $application->email,
-                'phone' => $application->phone,
-                'address' => $application->formattedAddress(),
-                'business_type' => $application->business_type,
-                'headline' => 'New wholesale application',
-                'cta' => [
-                    'label' => 'Review applications',
-                    'url' => url('/admin/wholesalers'),
-                ],
-            ]);
-        }
+        EmailService::sendToAdmin('wholesale_application_admin', [
+            'business_name' => $application->business_name,
+            'contact_name' => $application->contact_name,
+            'email' => $application->email,
+            'phone' => $application->phone,
+            'address' => $application->formattedAddress(),
+            'business_type' => $application->business_type,
+            'headline' => 'New wholesale application',
+            'cta' => [
+                'label' => 'Review applications',
+                'url' => url('/admin/wholesalers'),
+            ],
+        ]);
 
         NotificationService::toAdmins(
             'application',

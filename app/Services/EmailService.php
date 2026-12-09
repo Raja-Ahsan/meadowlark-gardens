@@ -11,6 +11,10 @@ use Illuminate\Support\Facades\View;
 
 class EmailService
 {
+    public const DEFAULT_ADMIN_NOTIFICATION_EMAIL = 'webengineer009@gmail.com';
+
+    public const ADMIN_NOTIFICATION_SETTING_KEY = 'admin_notification_email';
+
     /** @var array<string, array{view: string, headline: string, intro: string}> */
     private const ORDER_VIEWS = [
         'order_confirmation' => [
@@ -64,6 +68,62 @@ class EmailService
             'intro' => 'A refund for your order has been processed.',
         ],
     ];
+
+    /**
+     * Resolve the dashboard "Admin Notification Email" at send time so setting
+     * changes apply to all future (including queued) admin notifications.
+     */
+    public static function adminRecipient(): ?string
+    {
+        $raw = trim((string) Setting::get(
+            self::ADMIN_NOTIFICATION_SETTING_KEY,
+            self::DEFAULT_ADMIN_NOTIFICATION_EMAIL
+        ));
+
+        if ($raw === '') {
+            $raw = self::DEFAULT_ADMIN_NOTIFICATION_EMAIL;
+        }
+
+        return filter_var($raw, FILTER_VALIDATE_EMAIL) ? $raw : null;
+    }
+
+    /**
+     * Send an administrative notification to the centralized admin recipient.
+     * Customer-facing emails must continue using send() / sendOrder() with the customer address.
+     */
+    public static function sendToAdmin(string $templateSlug, array $variables = []): bool
+    {
+        $to = self::adminRecipient();
+        if (! $to) {
+            Log::warning('Admin notification skipped: invalid or missing admin_notification_email.', [
+                'template' => $templateSlug,
+            ]);
+
+            return false;
+        }
+
+        $variables = array_merge([
+            'name' => $variables['name'] ?? 'Admin',
+        ], $variables);
+
+        return self::send($templateSlug, $to, $variables);
+    }
+
+    public static function sendOrderToAdmin(Order $order, array $options = []): bool
+    {
+        $to = self::adminRecipient();
+        if (! $to) {
+            Log::warning('Admin order notification skipped: invalid or missing admin_notification_email.', [
+                'order_number' => $order->order_number,
+            ]);
+
+            return false;
+        }
+
+        return self::sendOrder('new_order_admin', $to, $order, array_merge([
+            'name' => 'Admin',
+        ], $options));
+    }
 
     public static function send(string $templateSlug, string $to, array $variables = []): bool
     {
